@@ -29,12 +29,17 @@ PROGRAM Main
     PhotoEye : BOOL;
     PhotoStable : BOOL;
     MasterMotor : BOOL;
-    DebounceTimer : TON;
-    PackageCounter : CTU;
     CountPreset : INT;
+  END_VAR
+  VAR
+    R_TRIG1 : R_TRIG;
   END_VAR
 
   MasterMotor := ShiftComplete AND NOT(StopButton) AND (MasterMotor OR StartButton);
+  DebounceTimer(IN := PhotoEye, PT := T#50ms);
+  PhotoStable := DebounceTimer.Q;
+  R_TRIG1(CLK := PhotoStable);
+  PackageCounter(CU := R_TRIG1.Q, R := ShiftComplete, PV := CountPreset);
 END_PROGRAM
 
 
@@ -48,8 +53,6 @@ CONFIGURATION Config0
       PhotoEye : BOOL;
       PhotoStable : BOOL;
       MasterMotor : BOOL;
-      DebounceTimer : TON;
-      PackageCounter : CTU;
       CountPreset : INT := 50;
     END_VAR
     TASK task0(INTERVAL := T#20ms,PRIORITY := 0);
